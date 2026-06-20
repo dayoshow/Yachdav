@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import "./styles.css";
 
 /* ── ANIMATION VARIANTS ── */
@@ -32,6 +32,49 @@ function Counter({ end, suffix = "" }) {
   }, [inView, end]);
 
   return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
+}
+
+/* ── TALLY MODAL ── */
+function WaitlistModal({ onClose }) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        className="modal-backdrop"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+      >
+        <motion.div
+          className="modal-box"
+          initial={{ opacity: 0, y: 40, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 40, scale: 0.96 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          onClick={e => e.stopPropagation()}
+        >
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            <X size={20} />
+          </button>
+          <div className="modal-header">
+            <div className="section-label">Limited Spots</div>
+            <h2 className="modal-title">Become a Founding Member</h2>
+            <p className="modal-sub">Once it's full, it's full.</p>
+          </div>
+          <iframe
+            src="https://tally.so/r/WOQ8PP"
+            title="Yachdahv Waitlist"
+            className="modal-iframe"
+          />
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
 }
 
 /* ── DATA ── */
@@ -71,29 +114,21 @@ const steps = [
   { num: "03", title: "Build Something Real", desc: "Join events, have guided conversations, and let the connection grow the way it was meant to." },
 ];
 
-const testimonials = [
-  { name: "Adaeze O.", location: "Lagos Island", initials: "AO", text: "I was tired of pretending that someone's Sunday attendance didn't matter to me. Yachdahv gets it." },
-  { name: "Emmanuel T.", location: "Lekki, Lagos", initials: "ET", text: "Finally a space where I don't feel weird for wanting to get married and actually meaning it." },
-  { name: "Blessing N.", location: "Victoria Island", initials: "BN", text: "The profile questions alone told me this was different. This is built for serious people." },
-];
-
 /* ── APP ── */
 export default function App() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setActive(p => (p + 1) % testimonials.length), 4500);
-    return () => clearInterval(t);
-  }, []);
+  const [showModal, setShowModal] = useState(false);
 
   return (
     <div className="page">
+
+      {/* ── MODAL ── */}
+      {showModal && <WaitlistModal onClose={() => setShowModal(false)} />}
 
       {/* ── NAV ── */}
       <nav className="nav">
         <div className="nav-inner">
           <div className="nav-logo">Yachdahv</div>
-          <a href="#waitlist" className="nav-cta">Join the Waitlist →</a>
+          <button className="nav-cta" onClick={() => setShowModal(true)}>Join the Waitlist →</button>
         </div>
       </nav>
 
@@ -135,7 +170,7 @@ export default function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45, duration: 0.8 }}
         >
-          <a href="#waitlist" className="btn-primary">Join as a Founding Member</a>
+          <button className="btn-primary" onClick={() => setShowModal(true)}>Join as a Founding Member</button>
           <a href="#how" className="btn-ghost">See How It Works ↓</a>
         </motion.div>
 
@@ -268,8 +303,8 @@ export default function App() {
         </motion.div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section className="testimonials">
+      {/* ── FINAL CTA ── */}
+      <section className="final-cta">
         <motion.div
           className="section-inner"
           initial={{ opacity: 0, y: 30 }}
@@ -277,62 +312,11 @@ export default function App() {
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
         >
-          <div className="section-label tl-label">Early Community</div>
-          <h2 className="section-title tl-title">What people are saying.</h2>
-
-          <div className="tl-wrap">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active}
-                className="tl-card"
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="tl-quote">"</div>
-                <p className="tl-text">{testimonials[active].text}</p>
-                <div className="tl-author">
-                  <div className="tl-avatar">{testimonials[active].initials}</div>
-                  <div>
-                    <strong>{testimonials[active].name}</strong>
-                    <span>{testimonials[active].location}</span>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="tl-dots">
-              {testimonials.map((_, i) => (
-                <button
-                  key={i}
-                  className={`dot ${i === active ? "dot-active" : ""}`}
-                  onClick={() => setActive(i)}
-                  aria-label={`Testimonial ${i + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ── WAITLIST ── */}
-      <section className="waitlist" id="waitlist">
-        <motion.div
-          className="section-inner"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-        >
-          <div className="section-label">Limited Spots</div>
-          <h2 className="section-title">Become a Founding Member.</h2>
-          <p className="section-sub">
-            We're accepting only 500 founding members. Once they're gone, the list closes. If you're serious — now is the time.
-          </p>
-          <div className="tally-wrap">
-            <iframe src="https://tally.so/r/WOQ8PP" title="Yachdahv Waitlist" />
-          </div>
+          <h2 className="section-title">Lagos, this one is for us.</h2>
+          <p className="section-sub">Once it's full, it's full.</p>
+          <button className="btn-primary" onClick={() => setShowModal(true)}>
+            Join the Waitlist →
+          </button>
         </motion.div>
       </section>
 
